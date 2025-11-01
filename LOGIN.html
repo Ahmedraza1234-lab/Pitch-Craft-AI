@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PitchCraft Login</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at top left, #0f172a, #020617);
+  color: #e7eef8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  margin: 0;
+}
+.container {
+  width: 360px;
+  background: rgba(15, 23, 42, 0.9);
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(6,182,212,0.3);
+  text-align: center;
+}
+input {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  background: linear-gradient(90deg, #7c3aed, #06b6d4);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+button:hover { transform: translateY(-2px); }
+.switch {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #a1a8b5;
+}
+.switch span { color: #06b6d4; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2 id="formTitle">⚡ PitchCraft Login</h2>
+  <div id="error" style="color:#f87171;height:18px;"></div>
+  <input id="name" placeholder="Full Name" style="display:none" />
+  <input id="email" type="email" placeholder="Email" />
+  <input id="pass" type="password" placeholder="Password" />
+  <button id="submit">Login</button>
+  <div class="switch">
+    No account? <span id="toggle">Register</span>
+  </div>
+</div>
+
+<script>
+let mode = 'login';
+const toggle = document.getElementById('toggle');
+const nameInput = document.getElementById('name');
+const formTitle = document.getElementById('formTitle');
+const submit = document.getElementById('submit');
+const error = document.getElementById('error');
+
+// Switch between Login and Register
+toggle.onclick = () => {
+  mode = mode === 'login' ? 'register' : 'login';
+  nameInput.style.display = mode === 'register' ? 'block' : 'none';
+  formTitle.textContent = mode === 'login' ? '⚡ PitchCraft Login' : '🚀 PitchCraft Register';
+  submit.textContent = mode === 'login' ? 'Login' : 'Register';
+  toggle.textContent = mode === 'login' ? 'Register' : 'Login';
+  error.textContent = '';
+};
+
+// Handle Login / Register
+submit.onclick = () => {
+  const name = nameInput.value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pass = document.getElementById('pass').value.trim();
+  if (!email || !pass || (mode === 'register' && !name))
+    return showError('Please fill all fields');
+
+  if (mode === 'register') {
+    if (localStorage.getItem(email))
+      return showError('User already exists');
+    localStorage.setItem(email, JSON.stringify({ name, pass }));
+    alert('✅ Registered successfully! Now login.');
+    toggle.click();
+  } else {
+    const user = JSON.parse(localStorage.getItem(email) || '{}');
+    if (!user.pass) return showError('User not found');
+    if (user.pass !== pass) return showError('Wrong password');
+    localStorage.setItem('user', JSON.stringify({ name: user.name, email }));
+    window.location.href = 'index.html';
+  }
+};
+
+function showError(msg) {
+  error.textContent = msg;
+  setTimeout(() => (error.textContent = ''), 3000);
+}
+</script>
+</body>
+</html>
